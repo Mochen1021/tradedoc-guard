@@ -3,167 +3,135 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TradeDoc Guard · 外贸单证与 9710/9810 三流合一智能预审台</title>
-  <meta name="description" content="纯前端零上传外贸单证交叉校验与 9710/9810 三流合一风控预审工具，覆盖 CI/PL/BL/报关草单/数电发票/收结汇水单 16 项确定性勾稽规则" />
+  <title>TradeDoc Guard — 外贸单证与三流合一预审台</title>
+  <meta name="description" content="纯浏览器本地外贸单证交叉校验与 9710/9810 三流合一合规预审工具" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- Topbar -->
+  <!-- Top Header -->
   <header class="topbar no-print">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-logo" aria-hidden="true">G</div>
-        <div>
-          <div class="brand-title">
-            TradeDoc Guard
-            <span class="badge badge-indigo">外贸单证与三流合一预审台</span>
-          </div>
-          <div class="brand-sub">CI · PL · B/L · 报关草单 · 数电票 · 收结汇 16 项交叉勾稽 · 纯浏览器本地零上传</div>
-        </div>
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span class="brand-name">TradeDoc Guard</span>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-context">单证交叉预审与三流合一</span>
       </div>
 
       <div class="topbar-actions">
-        <label class="btn btn-ghost" for="fileImportInput" title="支持拖入或选择 JSON / CSV 单证数据文件本地预审">
-          📂 导入 JSON/CSV
-        </label>
+        <label class="btn btn-quiet" for="fileImportInput">导入 JSON/CSV</label>
         <input id="fileImportInput" type="file" accept=".json,.csv,.txt" class="hidden" />
-        <button id="btnDownloadSample" class="btn btn-ghost" title="下载当前单证数据 JSON 模板">
-          ⬇ 下载模板
-        </button>
-        <button id="btnExportExcel" class="btn btn-secondary" title="导出问题清单 Excel 或 CSV">
-          📊 导出问题清单
-        </button>
-        <button id="btnOpenReport" class="btn btn-primary" title="预览并打印 PDF 审单意见书">
-          📄 生成审单意见书
-        </button>
+        <button id="btnDownloadSample" class="btn btn-quiet">下载模板</button>
+        <button id="btnExportExcel" class="btn btn-quiet">导出清单</button>
+        <button id="btnOpenReport" class="btn btn-primary">生成审单意见书</button>
       </div>
     </div>
   </header>
 
-  <!-- Scenario Preset Strip -->
-  <section class="preset-strip no-print" aria-label="典型业务异常案例一键预审">
-    <div class="container">
-      <div class="preset-strip-header">
-        <div class="preset-strip-label">
-          <span class="dot-live"></span>
-          <strong>一键载入典型外贸单证样本（含异常案例与合规对照）</strong>
-          <span class="demo-tag">公开口径模拟数据 · 本地离线校验不上传</span>
-        </div>
-        <div id="caseHintText" class="preset-hint"></div>
-      </div>
-      <div id="caseCards" class="preset-grid"></div>
+  <!-- Compact Scenario Workbook Tabs -->
+  <nav class="scenario-bar no-print" aria-label="预设审单样本">
+    <div class="container scenario-bar-inner">
+      <div id="caseCards" class="scenario-tabs"></div>
+      <span class="scenario-footnote">模拟单据 · 本地离线零上传</span>
     </div>
-  </section>
+  </nav>
 
-  <!-- Main Workspace -->
+  <!-- Main 2-Column Audit Workspace -->
   <main class="container workspace no-print">
-    <!-- Left Column: Compliance Score & Findings List -->
-    <aside class="panel panel-audit" aria-label="预审得分与风险问题列表">
-      <!-- Score Banner -->
-      <div id="scoreBanner" class="score-banner">
-        <div class="score-top">
-          <div class="score-ring-wrap">
-            <svg viewBox="0 0 88 88" class="score-ring-svg" aria-hidden="true">
-              <circle cx="44" cy="44" r="36" class="ring-bg"></circle>
-              <circle cx="44" cy="44" r="36" id="scoreRingFill" class="ring-fill" stroke-dasharray="226.2" stroke-dashoffset="226.2"></circle>
-            </svg>
-            <div class="score-ring-text">
-              <span id="scoreNumber" class="score-num">0</span>
-              <span class="score-unit">分</span>
+    <!-- Left Column: Customs Audit Slip + Discrepancy Queue -->
+    <aside class="audit-sheet" aria-label="预审结论与风险清单">
+      <!-- Authentic Audit Stamp Header (No Ring Gradient, Sharp Typographic Score) -->
+      <div id="scoreBanner" class="audit-header">
+        <div class="audit-score-row">
+          <div>
+            <div class="audit-eyebrow">
+              <span id="tradeModeBadge">0110 一般贸易</span>
+              <span class="dot-sep" aria-hidden="true">·</span>
+              <span>合规预审分</span>
+            </div>
+            <div class="audit-score-line">
+              <span id="scoreNumber" class="audit-score-big num">0</span>
+              <span class="audit-score-denom num">/ 100</span>
             </div>
           </div>
-          <div class="score-meta">
-            <div class="score-stamp-row">
-              <span id="statusStamp" class="status-stamp">预审中</span>
-              <span id="tradeModeBadge" class="mini-pill">0110</span>
-            </div>
-            <h2 id="verdictHeadline" class="score-headline">正在校验单证...</h2>
-            <div class="score-actions">
-              <button id="btnAutoFix" type="button" class="btn btn-primary btn-xs">✨ 一键模拟整改</button>
-              <button id="btnResetCase" type="button" class="btn btn-ghost btn-xs">↺ 恢复原单</button>
-            </div>
-          </div>
+          <span id="statusStamp" class="customs-stamp">预审中</span>
         </div>
 
-        <div class="score-kpi-strip">
-          <div class="skpi">
-            <span class="skpi-label">高危拦截</span>
-            <strong id="kpiHighCount" class="skpi-val text-rose">0</strong>
+        <p id="verdictHeadline" class="audit-verdict">正在执行单证校验...</p>
+
+        <div class="audit-actions">
+          <button id="btnAutoFix" type="button" class="btn btn-primary btn-sm">一键模拟整改</button>
+          <button id="btnResetCase" type="button" class="btn-text">恢复原单</button>
+        </div>
+
+        <!-- Flat Hairline Ledger Metrics (Not 4 Nested Boxes!) -->
+        <div class="audit-metrics">
+          <div class="am-cell">
+            <span class="am-label">高危</span>
+            <strong id="kpiHighCount" class="am-val num text-rose">0</strong>
           </div>
-          <div class="skpi">
-            <span class="skpi-label">中危改单</span>
-            <strong id="kpiMedCount" class="skpi-val text-amber">0</strong>
+          <div class="am-cell">
+            <span class="am-label">中危</span>
+            <strong id="kpiMedCount" class="am-val num text-amber">0</strong>
           </div>
-          <div class="skpi">
-            <span class="skpi-label">
-              预计退税
-              <button type="button" class="help-dot" data-glossary="vatInvoice">?</button>
-            </span>
-            <strong id="kpiRebateRmb" class="skpi-val text-emerald">¥0</strong>
+          <div class="am-cell">
+            <span class="am-label">预计退税 <button type="button" class="help-dot" data-glossary="vatInvoice">?</button></span>
+            <strong id="kpiRebateRmb" class="am-val num">¥0</strong>
           </div>
-          <div class="skpi">
-            <span class="skpi-label">
-              换汇成本
-              <button type="button" class="help-dot" data-glossary="exchangeCost">?</button>
-            </span>
-            <strong id="kpiExCost" class="skpi-val">--</strong>
+          <div class="am-cell">
+            <span class="am-label">换汇成本 <button type="button" class="help-dot" data-glossary="exchangeCost">?</button></span>
+            <strong id="kpiExCost" class="am-val num">--</strong>
           </div>
         </div>
-      </div>
-
-      <!-- Verdict Summary -->
-      <div class="verdict-mini">
-        <ul id="verdictBullets" class="verdict-bullets"></ul>
-        <div id="verdictAction" class="verdict-action"></div>
       </div>
 
       <!-- Filter Bar -->
-      <div class="findings-head">
-        <h3>风险与异常清单 <span id="findingsCountHint" class="mini-pill">0</span></h3>
-        <div class="filter-pills" id="severityFilters">
-          <button type="button" class="filter-btn active" data-filter="issues">仅看问题</button>
-          <button type="button" class="filter-btn" data-filter="high">高危</button>
-          <button type="button" class="filter-btn" data-filter="all">全部 16 项</button>
+      <div class="queue-bar">
+        <span class="queue-title">审单记录 <strong id="findingsCountHint" class="num">0</strong></span>
+        <div class="seg-row" id="severityFilters">
+          <button type="button" class="seg-chip active" data-filter="issues">异常项</button>
+          <button type="button" class="seg-chip" data-filter="high">仅高危</button>
+          <button type="button" class="seg-chip" data-filter="all">全部 16 项</button>
         </div>
       </div>
 
-      <!-- Findings List -->
+      <!-- Flat Hairline List (Zero Card-in-Card Nesting) -->
       <div id="findingsList" class="findings-list"></div>
     </aside>
 
-    <!-- Right Column: Diff Spotlight + 6-Doc Live Editor + Audit Matrix + Emails -->
-    <section class="panel-main" aria-label="单证分栏对照与实时编辑复检">
-      <!-- Selected Finding Diff Spotlight -->
-      <div id="diffSpotlight" class="diff-spotlight hidden">
-        <div class="diff-spot-head">
-          <div>
-            <span id="diffSpotBadge" class="sev-badge sev-high">高危</span>
-            <strong id="diffSpotTitle">选中异常项的跨单字段对照</strong>
-            <span id="diffSpotImpact" class="impact-tag"></span>
+    <!-- Right Column: Discrepancy Diff Slip + 6-Doc Flat Ledger -->
+    <section class="main-surface" aria-label="单证字段比对与修改">
+      <!-- Bank/Customs Discrepancy Diff Slip (Focal Spotlight) -->
+      <div id="diffSpotlight" class="diff-slip hidden">
+        <div class="diff-slip-head">
+          <div class="diff-slip-title-row">
+            <span id="diffSpotBadge" class="sev-tag sev-high">高危</span>
+            <strong id="diffSpotTitle">跨单据字段冲突比对</strong>
+            <span id="diffSpotImpact" class="impact-text"></span>
           </div>
-          <button id="btnCloseSpotlight" type="button" class="btn-link">收起定位</button>
+          <button id="btnCloseSpotlight" type="button" class="btn-text">收起</button>
         </div>
-        <p id="diffSpotDesc" class="diff-spot-desc"></p>
-        <div id="diffCardsRow" class="diff-cards-row"></div>
-        <div id="diffSpotFix" class="diff-spot-fix"></div>
+        <p id="diffSpotDesc" class="diff-slip-desc"></p>
+        <div id="diffCardsRow" class="diff-compare-grid"></div>
+        <div id="diffSpotFix" class="diff-slip-fix"></div>
       </div>
 
-      <!-- Main Tabs Panel -->
-      <div class="panel panel-tabs">
+      <!-- Main Tabs Sheet -->
+      <div class="tabs-sheet">
         <div class="tabs-bar" role="tablist">
-          <button class="tab-btn active" data-tab="editor" role="tab">1. 六单核心字段对照与实时修改</button>
-          <button class="tab-btn" data-tab="matrix" role="tab">2. 16 项确定性规则体检表</button>
-          <button class="tab-btn" data-tab="emails" role="tab">3. 一键生成改单/沟通邮件</button>
-          <button class="tab-btn" data-tab="policy" role="tab">4. 2025–2027 退税退坡参考</button>
+          <button class="tab-btn active" data-tab="editor" role="tab">六单字段与实时复检</button>
+          <button class="tab-btn" data-tab="matrix" role="tab">16 项规则体检表</button>
+          <button class="tab-btn" data-tab="emails" role="tab">改单与沟通邮件</button>
+          <button class="tab-btn" data-tab="policy" role="tab">2025–2027 退税政策表</button>
         </div>
 
-        <!-- Tab 1: 6-Document Live Editor -->
+        <!-- Tab 1: 6-Document Flat Ledger Editor -->
         <div id="tab-editor" class="tab-pane active">
-          <div class="editor-tip-bar">
-            <span>✏️ <strong>支持实时改单复检</strong>：任意修改下方标红/标黄的单据字段，左侧合规得分与风险清单将毫秒级重算。点击 <span class="help-dot-inline">?</span> 查看通俗术语说明。</span>
+          <div class="doc-jump-bar">
+            <span class="muted">直接修改下方字段，左侧得分实时重算</span>
             <div class="doc-jump-links">
               <a href="#card-ci">CI 发票</a>
               <a href="#card-pl">PL 箱单</a>
@@ -176,10 +144,10 @@
 
           <div class="docs-grid">
             <!-- Doc 1: CI -->
-            <div class="doc-card" id="card-ci">
-              <div class="doc-card-head">
-                <h4>1. 商业发票 (Commercial Invoice · CI) <button type="button" class="help-dot" data-glossary="CI">?</button></h4>
-                <span class="doc-tag">信息流</span>
+            <div class="doc-section" id="card-ci" data-doc-section="ci">
+              <div class="doc-sec-head">
+                <h4>商业发票 (CI) <button type="button" class="help-dot" data-glossary="CI">?</button></h4>
+                <span class="doc-conflict-pill hidden" data-doc-badge="ci"></span>
               </div>
               <div class="doc-fields-grid">
                 <div class="dfield" data-field-key="ci.invoiceNo">
@@ -224,11 +192,11 @@
                   <input type="number" step="1" data-doc="ci" data-field="quantity" />
                 </div>
                 <div class="dfield" data-field-key="ci.unitPrice">
-                  <label>单价 (外币)</label>
+                  <label>单价</label>
                   <input type="number" step="0.01" data-doc="ci" data-field="unitPrice" />
                 </div>
                 <div class="dfield" data-field-key="ci.totalAmount">
-                  <label>票面总金额 (外币)</label>
+                  <label>票面总额</label>
                   <input type="number" step="0.01" data-doc="ci" data-field="totalAmount" />
                 </div>
                 <div class="dfield" data-field-key="ci.portOfLoading">
@@ -243,10 +211,10 @@
             </div>
 
             <!-- Doc 2: PL -->
-            <div class="doc-card" id="card-pl">
-              <div class="doc-card-head">
-                <h4>2. 装箱单 (Packing List · PL) <button type="button" class="help-dot" data-glossary="PL">?</button></h4>
-                <span class="doc-tag">货物流</span>
+            <div class="doc-section" id="card-pl" data-doc-section="pl">
+              <div class="doc-sec-head">
+                <h4>装箱单 (PL) <button type="button" class="help-dot" data-glossary="PL">?</button></h4>
+                <span class="doc-conflict-pill hidden" data-doc-badge="pl"></span>
               </div>
               <div class="doc-fields-grid">
                 <div class="dfield" data-field-key="pl.invoiceNo">
@@ -254,15 +222,15 @@
                   <input type="text" data-doc="pl" data-field="invoiceNo" />
                 </div>
                 <div class="dfield" data-field-key="pl.quantity">
-                  <label>装箱总数量 (PCS)</label>
+                  <label>装箱数量 (PCS)</label>
                   <input type="number" step="1" data-doc="pl" data-field="quantity" />
                 </div>
                 <div class="dfield" data-field-key="pl.packages">
-                  <label>总件数 / 箱数</label>
+                  <label>件数 / 箱数</label>
                   <input type="number" step="1" data-doc="pl" data-field="packages" />
                 </div>
                 <div class="dfield" data-field-key="pl.volumeCbm">
-                  <label>总体积 (CBM)</label>
+                  <label>体积 (CBM)</label>
                   <input type="number" step="0.1" data-doc="pl" data-field="volumeCbm" />
                 </div>
                 <div class="dfield" data-field-key="pl.grossWeightKg">
@@ -277,25 +245,25 @@
             </div>
 
             <!-- Doc 3: B/L -->
-            <div class="doc-card" id="card-bl">
-              <div class="doc-card-head">
-                <h4>3. 海运/国际提单 (Bill of Lading · B/L) <button type="button" class="help-dot" data-glossary="BL">?</button></h4>
-                <span class="doc-tag">物流凭证</span>
+            <div class="doc-section" id="card-bl" data-doc-section="bl">
+              <div class="doc-sec-head">
+                <h4>国际提单 (B/L) <button type="button" class="help-dot" data-glossary="BL">?</button></h4>
+                <span class="doc-conflict-pill hidden" data-doc-badge="bl"></span>
               </div>
               <div class="doc-fields-grid">
                 <div class="dfield" data-field-key="bl.blNo">
-                  <label>提单号 (B/L No.)</label>
+                  <label>提单号</label>
                   <input type="text" data-doc="bl" data-field="blNo" />
                 </div>
                 <div class="dfield" data-field-key="bl.shippedOnBoardDate">
-                  <label>装船日期 (On Board)</label>
+                  <label>装船日期</label>
                   <input type="date" data-doc="bl" data-field="shippedOnBoardDate" />
                 </div>
                 <div class="dfield span-2" data-field-key="bl.freightTerms">
                   <label>运费条款 <button type="button" class="help-dot" data-glossary="freightTerms">?</button></label>
                   <select data-doc="bl" data-field="freightTerms">
-                    <option value="FREIGHT COLLECT">FREIGHT COLLECT（运费到付 · 适用 FOB/EXW）</option>
-                    <option value="FREIGHT PREPAID">FREIGHT PREPAID（运费预付 · 适用 CIF/DDP）</option>
+                    <option value="FREIGHT COLLECT">FREIGHT COLLECT（到付 · FOB/EXW）</option>
+                    <option value="FREIGHT PREPAID">FREIGHT PREPAID（预付 · CIF/DDP）</option>
                   </select>
                 </div>
                 <div class="dfield" data-field-key="bl.packages">
@@ -322,18 +290,18 @@
             </div>
 
             <!-- Doc 4: Customs -->
-            <div class="doc-card" id="card-customs">
-              <div class="doc-card-head">
-                <h4>4. 海关报关草单 (Customs Declaration) <button type="button" class="help-dot" data-glossary="9710">?</button></h4>
-                <span class="doc-tag">关务申报</span>
+            <div class="doc-section" id="card-customs" data-doc-section="customs">
+              <div class="doc-sec-head">
+                <h4>海关报关草单 <button type="button" class="help-dot" data-glossary="9710">?</button></h4>
+                <span class="doc-conflict-pill hidden" data-doc-badge="customs"></span>
               </div>
               <div class="doc-fields-grid">
                 <div class="dfield" data-field-key="customs.customsCode">
-                  <label>监管方式代码</label>
+                  <label>监管代码</label>
                   <select data-doc="customs" data-field="customsCode">
                     <option value="0110">0110 一般贸易</option>
-                    <option value="9710">9710 跨境 B2B 直接出口</option>
-                    <option value="9810">9810 跨境出口海外仓</option>
+                    <option value="9710">9710 跨境 B2B</option>
+                    <option value="9810">9810 出口海外仓</option>
                   </select>
                 </div>
                 <div class="dfield" data-field-key="customs.hsCode">
@@ -345,7 +313,7 @@
                   <input type="text" data-doc="customs" data-field="productNameCn" />
                 </div>
                 <div class="dfield" data-field-key="customs.currency">
-                  <label>报关币种</label>
+                  <label>币种</label>
                   <select data-doc="customs" data-field="currency">
                     <option value="USD">USD</option>
                     <option value="EUR">EUR</option>
@@ -366,19 +334,19 @@
                   <input type="number" step="1" data-doc="customs" data-field="quantity" />
                 </div>
                 <div class="dfield" data-field-key="customs.declaredTotalForeign">
-                  <label>申报总价 (外币)</label>
+                  <label>申报总价</label>
                   <input type="number" step="0.01" data-doc="customs" data-field="declaredTotalForeign" />
                 </div>
                 <div class="dfield" data-field-key="customs.fobAmountForeign">
-                  <label>折算 FOB 货值 <button type="button" class="help-dot" data-glossary="fobDecomposition">?</button></label>
+                  <label>FOB 货值 <button type="button" class="help-dot" data-glossary="fobDecomposition">?</button></label>
                   <input type="number" step="0.01" data-doc="customs" data-field="fobAmountForeign" />
                 </div>
                 <div class="dfield" data-field-key="customs.freightForeign">
-                  <label>报关运费 (外币)</label>
+                  <label>运费</label>
                   <input type="number" step="0.01" data-doc="customs" data-field="freightForeign" />
                 </div>
                 <div class="dfield" data-field-key="customs.insuranceForeign">
-                  <label>报关保费 (外币)</label>
+                  <label>保费</label>
                   <input type="number" step="0.01" data-doc="customs" data-field="insuranceForeign" />
                 </div>
                 <div class="dfield" data-field-key="customs.packages">
@@ -394,21 +362,21 @@
                   <input type="number" step="0.1" data-doc="customs" data-field="netWeightKg" />
                 </div>
                 <div class="dfield span-2" data-field-key="customs.overseasWarehouseCode">
-                  <label>9810 海外仓备案编号 <button type="button" class="help-dot" data-glossary="9810">?</button></label>
-                  <input type="text" data-doc="customs" data-field="overseasWarehouseCode" placeholder="9810 必填，如 OW-DE-2026008" />
+                  <label>9810 海外仓备案号 <button type="button" class="help-dot" data-glossary="9810">?</button></label>
+                  <input type="text" data-doc="customs" data-field="overseasWarehouseCode" placeholder="9810 必填" />
                 </div>
               </div>
             </div>
 
-            <!-- Doc 5: VAT Digital Invoice -->
-            <div class="doc-card" id="card-vatInvoice">
-              <div class="doc-card-head">
-                <h4>5. 进项数电发票 (Digital VAT Invoice) <button type="button" class="help-dot" data-glossary="vatInvoice">?</button></h4>
-                <span class="doc-tag">税务退税</span>
+            <!-- Doc 5: VAT Invoice -->
+            <div class="doc-section" id="card-vatInvoice" data-doc-section="vatInvoice">
+              <div class="doc-sec-head">
+                <h4>进项数电发票 <button type="button" class="help-dot" data-glossary="vatInvoice">?</button></h4>
+                <span class="doc-conflict-pill hidden" data-doc-badge="vatInvoice"></span>
               </div>
               <div class="doc-fields-grid">
                 <div class="dfield" data-field-key="vatInvoice.invoiceNo">
-                  <label>数电发票号码</label>
+                  <label>发票号码</label>
                   <input type="text" data-doc="vatInvoice" data-field="invoiceNo" />
                 </div>
                 <div class="dfield" data-field-key="vatInvoice.quantity">
@@ -416,7 +384,7 @@
                   <input type="number" step="1" data-doc="vatInvoice" data-field="quantity" />
                 </div>
                 <div class="dfield span-2" data-field-key="vatInvoice.productNameCn">
-                  <label>开票货物名称（须与报关品名一致）</label>
+                  <label>货物名称（须与报关品名一致）</label>
                   <input type="text" data-doc="vatInvoice" data-field="productNameCn" />
                 </div>
                 <div class="dfield" data-field-key="vatInvoice.amountExclTaxRmb">
@@ -424,11 +392,11 @@
                   <input type="number" step="100" data-doc="vatInvoice" data-field="amountExclTaxRmb" />
                 </div>
                 <div class="dfield" data-field-key="vatInvoice.taxRate">
-                  <label>增值税率 (小数如 0.13)</label>
+                  <label>税率 (小数)</label>
                   <input type="number" step="0.01" min="0" max="0.2" data-doc="vatInvoice" data-field="taxRate" />
                 </div>
                 <div class="dfield" data-field-key="vatInvoice.taxAmountRmb">
-                  <label>进项税额 (¥)</label>
+                  <label>税额 (¥)</label>
                   <input type="number" step="10" data-doc="vatInvoice" data-field="taxAmountRmb" />
                 </div>
                 <div class="dfield" data-field-key="vatInvoice.totalAmountRmb">
@@ -442,35 +410,35 @@
               </div>
             </div>
 
-            <!-- Doc 6: Settlement / L/C / Platform Order -->
-            <div class="doc-card" id="card-settlement">
-              <div class="doc-card-head">
-                <h4>6. 收结汇水单 &amp; L/C / 平台订单 <button type="button" class="help-dot" data-glossary="threeFlow">?</button></h4>
-                <span class="doc-tag">资金/平台流</span>
+            <!-- Doc 6: Settlement / L/C / Platform -->
+            <div class="doc-section" id="card-settlement" data-doc-section="settlement">
+              <div class="doc-sec-head">
+                <h4>收汇水单与 L/C / 平台订单 <button type="button" class="help-dot" data-glossary="threeFlow">?</button></h4>
+                <span class="doc-conflict-pill hidden" data-doc-badge="settlement"></span>
               </div>
               <div class="doc-fields-grid">
                 <div class="dfield" data-field-key="settlement.receivedForeign">
-                  <label>实际收汇金额 (外币)</label>
+                  <label>实际收汇</label>
                   <input type="number" step="10" data-doc="settlement" data-field="receivedForeign" />
                 </div>
                 <div class="dfield" data-field-key="settlement.exchangeRate">
-                  <label>结汇参考汇率</label>
+                  <label>结汇汇率</label>
                   <input type="number" step="0.01" data-doc="settlement" data-field="exchangeRate" />
                 </div>
                 <div class="dfield span-2" data-field-key="settlement.payerName">
-                  <label>银行水单付款人名称</label>
+                  <label>水单付款人</label>
                   <input type="text" data-doc="settlement" data-field="payerName" />
                 </div>
                 <div class="dfield" data-field-key="settlement.lcNo">
-                  <label>信用证号 (L/C) <button type="button" class="help-dot" data-glossary="LC">?</button></label>
-                  <input type="text" data-doc="settlement" data-field="lcNo" placeholder="L/C 模式填写" />
+                  <label>信用证号 <button type="button" class="help-dot" data-glossary="LC">?</button></label>
+                  <input type="text" data-doc="settlement" data-field="lcNo" />
                 </div>
                 <div class="dfield" data-field-key="settlement.lcAmountForeign">
-                  <label>信用证金额 (外币)</label>
+                  <label>L/C 金额</label>
                   <input type="number" step="10" data-doc="settlement" data-field="lcAmountForeign" />
                 </div>
                 <div class="dfield" data-field-key="settlement.lcLatestShipmentDate">
-                  <label>L/C 最迟装运期</label>
+                  <label>最迟装运期</label>
                   <input type="date" data-doc="settlement" data-field="lcLatestShipmentDate" />
                 </div>
                 <div class="dfield" data-field-key="settlement.lcExpiryDate">
@@ -478,15 +446,15 @@
                   <input type="date" data-doc="settlement" data-field="lcExpiryDate" />
                 </div>
                 <div class="dfield" data-field-key="settlement.platformOrderNo">
-                  <label>9710/9810 平台订单号</label>
+                  <label>9710 订单号</label>
                   <input type="text" data-doc="settlement" data-field="platformOrderNo" />
                 </div>
                 <div class="dfield" data-field-key="settlement.platformOrderAmountForeign">
-                  <label>平台电子订单金额</label>
+                  <label>平台订单金额</label>
                   <input type="number" step="10" data-doc="settlement" data-field="platformOrderAmountForeign" />
                 </div>
                 <div class="dfield span-2" data-field-key="settlement.overseasSoldQty">
-                  <label>9810 海外仓已核销/在库闭环件数</label>
+                  <label>9810 海外仓已核销件数</label>
                   <input type="number" step="1" data-doc="settlement" data-field="overseasSoldQty" />
                 </div>
               </div>
@@ -494,22 +462,18 @@
           </div>
         </div>
 
-        <!-- Tab 2: 16 Rules Full Matrix -->
+        <!-- Tab 2: 16 Rules Matrix -->
         <div id="tab-matrix" class="tab-pane">
-          <div class="section-intro">
-            <h4>全量 16 项确定性勾稽校验结果（点击任意问题行可定位冲突字段）</h4>
-            <p>所有数字核对与规则判断均由确定性引擎在本地执行，避免人工核单漏项或估算误差。</p>
-          </div>
-          <div class="table-wrap mt-12">
+          <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>规则编号</th>
-                  <th>风控维度</th>
-                  <th>结果</th>
-                  <th>校验项目与说明</th>
-                  <th>潜在风险后果</th>
-                  <th>建议整改动作</th>
+                  <th>编号</th>
+                  <th>维度</th>
+                  <th>结论</th>
+                  <th>核验结果</th>
+                  <th>风险后果</th>
+                  <th>整改动作</th>
                 </tr>
               </thead>
               <tbody id="matrixTableBody"></tbody>
@@ -519,31 +483,24 @@
 
         <!-- Tab 3: Amendment Emails -->
         <div id="tab-emails" class="tab-pane">
-          <div class="section-intro-row">
-            <div>
-              <h4>一键生成改单与内控沟通函（基于当前检出问题自动填充）</h4>
-              <p>当单证存在不符点或三流偏差时，自动汇总需修改的字段并生成英文对外邮件及内部财税协作函。</p>
-            </div>
-            <button id="btnOpenReport2" type="button" class="btn btn-primary btn-sm">📄 预览/打印审单意见书</button>
+          <div class="toolbar-row">
+            <h3 class="block-heading">按当前异常项生成的沟通与改单邮件</h3>
+            <button id="btnOpenReport2" type="button" class="btn btn-quiet btn-sm">预览审单意见书 (PDF)</button>
           </div>
-          <div id="emailCardsContainer" class="email-grid mt-12"></div>
+          <div id="emailCardsContainer" class="email-grid mt-14"></div>
         </div>
 
-        <!-- Tab 4: 2025-2027 Tax Rebate Policy Reference -->
+        <!-- Tab 4: 2025-2027 Policy Watchlist -->
         <div id="tab-policy" class="tab-pane">
-          <div class="section-intro">
-            <h4>2025–2027 重点品类出口退税政策调整监测表（公开政策口径参考）</h4>
-            <p>规则引擎 R09 会自动比对当前单据的 HS 编码前 4 位与拟申报退税率；实务申报请以最新海关税则与国家税务总局公告为准。</p>
-          </div>
-          <div class="table-wrap mt-12">
+          <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
                   <th>HS 前 4 位</th>
                   <th>重点品类</th>
-                  <th class="num">2026 退税上限</th>
-                  <th class="num">2027 退税上限</th>
-                  <th>政策要点与审单提示</th>
+                  <th class="num">2026 上限</th>
+                  <th class="num">2027 上限</th>
+                  <th>政策要点（公开口径参考）</th>
                 </tr>
               </thead>
               <tbody id="policyTableBody"></tbody>
@@ -554,41 +511,34 @@
     </section>
   </main>
 
-  <!-- Footer -->
   <footer class="footer no-print">
     <div class="container footer-inner">
-      <div><strong>TradeDoc Guard</strong> · 外贸单证交叉核验与 9710/9810 三流合一合规预审工具</div>
-      <div>纯浏览器本地离线校验，不上传任何商业单据 · 预置案例均为公开口径模拟数据</div>
+      <span>TradeDoc Guard · 外贸单证交叉预审与三流合一核验</span>
+      <span>纯浏览器本地校验，不上传商业单据 · 预置样本为公开口径模拟数据</span>
     </div>
   </footer>
 
-  <!-- Glossary Popover -->
   <div id="glossaryPopover" class="glossary-popover hidden" role="tooltip">
     <div class="glossary-pop-title" id="glossaryPopTitle"></div>
     <div class="glossary-pop-body" id="glossaryPopBody"></div>
   </div>
 
-  <!-- Printable Audit Report Modal -->
   <div id="reportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog">
       <div class="modal-head no-print">
         <h3 id="reportModalTitle">外贸单证与三流合一预审意见书</h3>
-        <div class="modal-head-actions">
-          <button id="btnPrintReport" class="btn btn-primary btn-sm">🖨️ 打印 / 另存为 PDF</button>
-          <button class="btn btn-ghost btn-sm" data-close-modal="reportModal">关闭</button>
+        <div class="inline-actions">
+          <button id="btnPrintReport" class="btn btn-primary btn-sm">打印 / 存为 PDF</button>
+          <button class="btn btn-quiet btn-sm" data-close-modal="reportModal">关闭</button>
         </div>
       </div>
       <div id="reportContent" class="modal-body report-paper"></div>
     </div>
   </div>
 
-  <!-- Toast -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <!-- Optional SheetJS CDN (offline CSV fallback built-in) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-
-  <!-- App Modules -->
   <script src="js/cases.js" defer></script>
   <script src="js/ruleEngine.js" defer></script>
   <script src="js/exportTools.js" defer></script>

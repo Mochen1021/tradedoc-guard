@@ -55,7 +55,7 @@
       {
         meta: {
           id: 'lc_autoparts_discrepancy',
-          title: '🏦 L/C 信用证一般贸易 · 济南重卡制动阀出口欧洲（多处单证不符点）',
+          title: 'L/C 信用证一般贸易 · 济南重卡制动阀出口欧洲',
           description: '济南汽车零部件出口企业采用不可撤销即期信用证结算，货物由青岛港海运至欧洲。交单前需核对信用证装运期限、发票金额、运输条款及全套单证的一致性。',
           dataNotice: DATA_NOTICE,
           tradeMode: 'LC_GENERAL',
@@ -278,7 +278,7 @@
       {
         meta: {
           id: 'b2b_9710_three_flow',
-          title: '📦 9710 跨境 B2B 直接出口 · 储能电池模组（退税退坡 + 三流合一异常）',
+          title: '9710 跨境 B2B 直接出口 · 储能电池模组',
           description: '济南新能源外贸企业通过跨境电商平台向德国采购商销售储能电池模组，采用 9710 监管方式出口。财务结算后需复核商品退税政策、订单、报关及银行收款信息。',
           dataNotice: DATA_NOTICE,
           tradeMode: '9710_B2B',
@@ -505,7 +505,7 @@
       {
         meta: {
           id: 'overseas_9810_warehouse',
-          title: '🏭 9810 跨境出口海外仓 · 激光设备切割头备货（海外仓备案与核销偏差）',
+          title: '9810 跨境出口海外仓 · 激光设备切割头备货',
           description: '济南激光设备配件企业采用 9810 方式向德国海外仓批量备货，由海外仓完成入库、分销和库存管理。月度对账时需核查仓库资料、发运数量、销售库存台账及进项发票。',
           dataNotice: DATA_NOTICE,
           tradeMode: '9810_OVERSEAS',
@@ -754,7 +754,7 @@
     var CLEAN_BASELINE_CASE = {
       meta: {
         id: 'clean_compliant_9710',
-        title: '✅ 合规标准对照单 · 济南激光设备配件 9710 出口',
+        title: '9710 合规标准对照单 · 济南激光设备配件',
         description: '济南激光装备外贸企业通过跨境电商平台向德国工业设备采购商直接出口激光切割设备配件，订单、合同、报关、运输、进项发票及银行收汇记录完整一致。',
         dataNotice: DATA_NOTICE,
         tradeMode: '9710_B2B',
